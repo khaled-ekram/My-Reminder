@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState, type FormEvent } from 'react';
 import { Plus, Pencil, Trash2, MapPin, Phone, Mail, Globe, User, Building2, X } from 'lucide-react';
 import { z } from 'zod';
@@ -54,9 +55,9 @@ export function UniversitiesPage() {
     <div className="mx-auto max-w-6xl">
       <PageHeader title={t('universities')} actions={<button className="btn-primary" onClick={() => setEdit({})} data-testid="add-university"><Plus size={16} />{t('addUniversity')}</button>} />
       {universities.length === 0 ? <EmptyState text={t('noUniversitiesYet')} action={<button className="btn-outline btn-sm" onClick={() => setEdit({})}>{t('addUniversity')}</button>} /> : (
-        <div className="grid gap-4 md:grid-cols-2">
-          {universities.map((u) => (
-            <div key={u.id} className="card p-5" data-testid="university-card">
+        <div className="stagger grid gap-4 md:grid-cols-2">
+          {universities.map((u, i) => (
+            <div key={u.id} style={{ '--i': i } as React.CSSProperties} className="card p-5" data-testid="university-card">
               <div className="flex items-start gap-3">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-900 text-gold-400"><Building2 size={20} /></span>
                 <div className="min-w-0 flex-1">

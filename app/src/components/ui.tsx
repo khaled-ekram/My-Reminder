@@ -25,8 +25,8 @@ export function Modal({ open, onClose, title, children, wide, footer }: {
   }, [open, onClose]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div role="dialog" aria-modal="true" className={clsx('flex max-h-[94vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl dark:bg-navy-900', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center bg-navy-950/50 p-0 backdrop-blur-[2px] sm:items-center sm:p-4" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" className={clsx('modal-panel flex max-h-[94vh] w-full flex-col rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl dark:bg-navy-900', wide ? 'sm:max-w-3xl' : 'sm:max-w-lg')}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5 dark:border-navy-700">
           <h2 className="text-base font-semibold text-navy-900 dark:text-white">{title}</h2>
           <button className="btn-ghost btn-sm !p-1.5" onClick={onClose} aria-label={t('close')}><X size={18} /></button>
@@ -41,8 +41,14 @@ export function Modal({ open, onClose, title, children, wide, footer }: {
 export function Spinner({ label }: { label?: string }) {
   const { t } = useApp();
   return (
-    <div className="flex items-center justify-center gap-2 py-10 text-sm muted" role="status">
-      <Loader2 className="animate-spin" size={18} /> {label ?? t('loading')}
+    <div className="space-y-3 py-4" role="status" aria-live="polite">
+      <span className="sr-only">{label ?? t('loading')}</span>
+      <div className="skeleton h-16" />
+      <div className="skeleton h-16 opacity-80" />
+      <div className="skeleton h-16 opacity-60" />
+      <div className="flex items-center justify-center gap-2 pt-1 text-xs muted" style={{ animation: 'fade-in .2s ease-out .6s both' }}>
+        <Loader2 className="animate-spin" size={14} /> {label ?? t('loading')}
+      </div>
     </div>
   );
 }
@@ -61,7 +67,7 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
 export function EmptyState({ text, action }: { text?: string; action?: ReactNode }) {
   const { t } = useApp();
   return (
-    <div className="flex flex-col items-center gap-3 py-10 text-center text-sm muted">
+    <div className="page-enter flex flex-col items-center gap-3 py-10 text-center text-sm muted">
       <Inbox size={26} className="text-slate-300 dark:text-navy-600" />
       <p>{text ?? t('empty')}</p>
       {action}
@@ -117,7 +123,7 @@ export function Toasts() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6" aria-live="polite">
       {toasts.map((x) => (
-        <div key={x.id} className={clsx('pointer-events-auto rounded-xl px-4 py-2.5 text-sm shadow-lg',
+        <div key={x.id} className={clsx('toast-enter pointer-events-auto rounded-xl px-4 py-2.5 text-sm shadow-lg',
           x.kind === 'error' ? 'bg-red-600 text-white' : x.kind === 'info' ? 'bg-navy-800 text-white' : 'bg-emerald-600 text-white')}>
           {x.text}
         </div>
@@ -143,7 +149,7 @@ export function Tabs<T extends string>({ value, onChange, items }: { value: T; o
     <div className="mb-4 inline-flex rounded-xl bg-slate-100 p-1 dark:bg-navy-800" role="tablist">
       {items.map((i) => (
         <button key={i.value} role="tab" aria-selected={value === i.value} onClick={() => onChange(i.value)}
-          className={clsx('rounded-lg px-3 py-1.5 text-sm font-medium transition', value === i.value ? 'bg-white text-navy-900 shadow-sm dark:bg-navy-600 dark:text-white' : 'text-slate-500 hover:text-navy-800 dark:text-slate-400')}>
+          className={clsx('rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200 ease-out', value === i.value ? 'bg-white text-navy-900 shadow-sm dark:bg-navy-600 dark:text-white' : 'text-slate-500 hover:text-navy-800 dark:text-slate-400')}>
           {i.label}
         </button>
       ))}

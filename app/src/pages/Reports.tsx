@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useMemo, useState } from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, CartesianGrid, Legend } from 'recharts';
 import { FileSpreadsheet, FileText } from 'lucide-react';
@@ -84,7 +85,7 @@ export function ReportsPage() {
   }
 
   const card = (title: string, child: React.ReactNode, testid?: string) => (
-    <section className="card p-4" data-testid={testid}><h2 className="mb-3 text-sm font-semibold text-navy-900 dark:text-white">{title}</h2><div className="h-64">{child}</div></section>
+    <section className="card count-in p-4" data-testid={testid}><h2 className="mb-3 text-sm font-semibold text-navy-900 dark:text-white">{title}</h2><div className="h-64">{child}</div></section>
   );
   const axis = { fontSize: 11, fill: '#64748b' };
   const rtl = lang === 'ar';

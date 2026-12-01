@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarCheck, GraduationCap, Briefcase, Heart, CheckCircle2, Clock, ArrowLeft, ArrowRight, AlertTriangle, ListTodo, MapPin } from 'lucide-react';
@@ -86,9 +87,9 @@ export function Dashboard() {
       {loading && !data ? <Spinner /> : error ? <ErrorState onRetry={reload} /> : (
         <>
           {/* cards */}
-          <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {cards.map((c) => (
-              <div key={c.label} className="card p-4">
+          <section className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {cards.map((c, i) => (
+              <div key={c.label} className="card p-4" style={{ '--i': i } as React.CSSProperties}>
                 <div className="flex items-center justify-between">
                   <span className="flex h-8 w-8 items-center justify-center rounded-lg text-white" style={{ background: c.color }}>{c.icon}</span>
                   <span className="text-2xl font-semibold text-navy-900 tabular-nums dark:text-white">{c.value}</span>
@@ -112,12 +113,12 @@ export function Dashboard() {
                 <Link to="/calendar" className="inline-flex items-center gap-1 text-xs text-navy-600 hover:underline dark:text-gold-400">{t('nav_calendar')} <Arrow size={13} /></Link>
               </div>
               {todayEv.length === 0 ? <EmptyState text={t('todaySummaryNone')} action={<button className="btn-outline btn-sm" onClick={() => ed.newEvent('meeting', { date: today })}>{t('addNew')}</button>} /> : (
-                <ol className="relative space-y-3 border-s-2 border-slate-100 ps-4 dark:border-navy-800">
-                  {todayEv.map((e) => {
+                <ol className="stagger relative space-y-3 border-s-2 border-slate-100 ps-4 dark:border-navy-800">
+                  {todayEv.map((e, i) => {
                     const isNow = new Date(e.start_at) <= now && new Date(e.end_at) > now;
                     return (
-                      <li key={e.id} className="relative">
-                        <span className={`absolute -start-[23px] top-4 h-3 w-3 rounded-full border-2 border-white dark:border-navy-900 ${isNow ? 'bg-gold-500 ring-4 ring-gold-300/40' : new Date(e.end_at) < now ? 'bg-slate-300 dark:bg-navy-600' : 'bg-navy-500'}`} />
+                      <li key={e.id} className="relative" style={{ '--i': i } as React.CSSProperties}>
+                        <span className={`absolute -start-[23px] top-4 h-3 w-3 rounded-full border-2 border-white dark:border-navy-900 ${isNow ? 'now-pulse bg-gold-500' : new Date(e.end_at) < now ? 'bg-slate-300 dark:bg-navy-600' : 'bg-navy-500'}`} />
                         <EventItem e={e} conflict={conflicts.has(e.id)} />
                       </li>
                     );
@@ -131,8 +132,8 @@ export function Dashboard() {
               <section className="card p-4 md:p-5">
                 <h2 className="mb-3 font-semibold text-navy-900 dark:text-white">{t('upcoming')}</h2>
                 {data!.upcoming.length === 0 ? <EmptyState /> : (
-                  <div className="space-y-2" data-testid="upcoming-list">
-                    {data!.upcoming.map((e) => <EventItem key={e.id} e={e} showDate countdownNow={now} />)}
+                  <div className="stagger space-y-2" data-testid="upcoming-list">
+                    {data!.upcoming.map((e, i) => <div key={e.id} style={{ '--i': i } as React.CSSProperties}><EventItem e={e} showDate countdownNow={now} /></div>)}
                   </div>
                 )}
               </section>

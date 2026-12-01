@@ -29,8 +29,8 @@ html, body, #root { height: 100%; }
 body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-navy-950 dark:text-slate-200; }
 :focus-visible { outline: 2px solid var(--color-gold-500); outline-offset: 2px; }
 
-@utility card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,31,61,0.04)] dark:border-navy-700 dark:bg-navy-900; }
-@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+@utility card { @apply rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,31,61,0.04)] transition-[box-shadow,border-color,transform] duration-200 ease-out dark:border-navy-700 dark:bg-navy-900; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-medium transition duration-150 ease-out active:scale-[.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100; }
 @utility btn-primary { @apply btn bg-navy-900 text-white hover:bg-navy-800 dark:bg-gold-500 dark:text-navy-950 dark:hover:bg-gold-400; }
 @utility btn-gold { @apply btn bg-gold-500 text-navy-950 hover:bg-gold-400; }
 @utility btn-ghost { @apply btn text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-800; }
@@ -72,3 +72,61 @@ body { @apply bg-slate-50 text-slate-800 antialiased dark:bg-navy-950 dark:text-
 .pdf-sheet th { background: #0f1f3d; color: #fff; }
 .fc .fc-header-toolbar { flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 640px) { .fc .fc-toolbar-title { font-size: .95rem; } .fc .fc-button { padding: .3rem .5rem; font-size: .75rem; } }
+
+/* ---------- Motion system ----------
+   Purpose-only motion: orient (page/modal enter), confirm (toasts, badge), draw attention (conflicts, "now").
+   Durations 150–300ms, ease-out to enter; everything is disabled under prefers-reduced-motion. */
+:root {
+  --ease-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-fast: 150ms; --dur: 220ms; --dur-slow: 300ms;
+}
+body { transition: background-color var(--dur-slow) ease, color var(--dur-slow) ease; }
+
+@keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes scale-in { from { opacity: 0; transform: translateY(6px) scale(.97) } to { opacity: 1; transform: none } }
+@keyframes sheet-up { from { transform: translateY(100%) } to { transform: none } }
+@keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(.96) } to { opacity: 1; transform: none } }
+@keyframes pop { 0% { transform: scale(.4) } 60% { transform: scale(1.18) } 100% { transform: scale(1) } }
+@keyframes nudge { 0%,100% { transform: translateX(0) } 25% { transform: translateX(-4px) } 75% { transform: translateX(4px) } }
+@keyframes soft-pulse { 0% { box-shadow: 0 0 0 0 rgba(201,162,74,.55) } 100% { box-shadow: 0 0 0 10px rgba(201,162,74,0) } }
+@keyframes ring { 0%,100% { transform: rotate(0) } 20% { transform: rotate(14deg) } 40% { transform: rotate(-12deg) } 60% { transform: rotate(8deg) } 80% { transform: rotate(-4deg) } }
+@keyframes shimmer { from { background-position: -200% 0 } to { background-position: 200% 0 } }
+
+/* page change: content rises in gently */
+.page-enter { animation: fade-up var(--dur-slow) var(--ease-out) both; }
+/* staggered lists / grids: children use --i set inline */
+.stagger > * { animation: fade-up var(--dur-slow) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 10) * 35ms); }
+/* modal */
+.modal-backdrop { animation: fade-in var(--dur) ease-out both; }
+.modal-panel { animation: sheet-up var(--dur-slow) var(--ease-out) both; }
+@media (min-width: 640px) { .modal-panel { animation: scale-in var(--dur) var(--ease-out) both; } }
+@keyframes drawer-in { from { transform: translateX(-100%) } to { transform: none } }
+.drawer-panel { animation: drawer-in var(--dur-slow) var(--ease-out) both; }
+[dir=rtl] .drawer-panel { animation-name: drawer-in-rtl; }
+@keyframes drawer-in-rtl { from { transform: translateX(100%) } to { transform: none } }
+/* feedback */
+.toast-enter { animation: toast-in var(--dur) var(--ease-out) both; }
+.badge-pop { animation: pop var(--dur-slow) var(--ease-out) both; }
+.bell-ring { animation: ring .7s var(--ease-in-out) 1; transform-origin: 50% 10%; }
+.attention { animation: fade-up var(--dur) var(--ease-out) both, nudge .32s var(--ease-in-out) .22s 1; }
+.now-pulse { animation: soft-pulse 1.8s ease-out infinite; }
+.fab-enter { animation: toast-in var(--dur-slow) var(--ease-out) .15s both; }
+/* interactive cards lift slightly */
+.lift { transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease-out, border-color var(--dur-fast) ease-out; }
+.lift:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -8px rgba(15,31,61,.18); }
+/* skeleton loading */
+.skeleton { border-radius: .75rem; background: linear-gradient(90deg, #eef2f7 25%, #f8fafc 50%, #eef2f7 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+.dark .skeleton { background-image: linear-gradient(90deg, #172644 25%, #213354 50%, #172644 75%); }
+/* calendar events fade in when the range changes */
+.fc-event { animation: fade-in var(--dur) ease-out both; }
+.fc-event:hover { filter: brightness(1.06); }
+/* progress-like bar for number cards */
+.count-in { animation: fade-up var(--dur-slow) var(--ease-out) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .now-pulse, .skeleton { animation: none !important; }
+  .lift:hover { transform: none; }
+}

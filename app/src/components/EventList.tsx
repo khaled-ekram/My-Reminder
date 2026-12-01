@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useApp } from '../context/AppContext';
@@ -68,9 +69,9 @@ export function EventList({ categories, showUniversity, emptyAction }: { categor
         </select>
       </div>
       {loading && !data ? <Spinner /> : error ? <ErrorState onRetry={reload} /> : groups.length === 0 ? <EmptyState action={emptyAction} /> : (
-        <div className="space-y-5">
-          {groups.map(([day, evs]) => (
-            <section key={day}>
+        <div className="stagger space-y-5">
+          {groups.map(([day, evs], i) => (
+            <section key={day} style={{ '--i': i } as React.CSSProperties}>
               <h3 className="mb-2 text-sm font-semibold text-navy-700 dark:text-slate-300">{fmtDayLong(evs[0].start_at, fmt)}</h3>
               <div className="grid gap-2 md:grid-cols-2">{evs.map((e) => <EventItem key={e.id} e={e} conflict={conflicts.has(e.id)} countdownNow={when === 'upcoming' ? now : undefined} />)}</div>
             </section>

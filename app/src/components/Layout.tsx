@@ -66,7 +66,7 @@ export function Layout({ children }: { children: ReactNode }) {
 
   const link = (n: (typeof NAV)[number], compact = false) => (
     <NavLink key={n.to} to={n.to} end={n.to === '/'}
-      className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition',
+      className={({ isActive }) => clsx('flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ease-out',
         isActive ? 'bg-white/10 text-white shadow-[inset_3px_0_0_var(--color-gold-500)] rtl:shadow-[inset_-3px_0_0_var(--color-gold-500)]' : 'text-navy-200 hover:bg-white/5 hover:text-white', compact && 'py-2')}>
       {n.icon}<span className="flex-1">{t(n.key)}</span>
       {n.to === '/notifications' && unread > 0 && <span className="rounded-full bg-gold-500 px-1.5 text-[10px] font-bold text-navy-950">{unread}</span>}
@@ -103,8 +103,8 @@ export function Layout({ children }: { children: ReactNode }) {
 
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden" onClick={() => setDrawer(false)}>
-          <div className="absolute inset-0 bg-navy-950/50" />
-          <div className="absolute inset-y-0 start-0 w-72 max-w-[85%]" onClick={(e) => e.stopPropagation()}>{sidebar}</div>
+          <div className="modal-backdrop absolute inset-0 bg-navy-950/50" />
+          <div className="drawer-panel absolute inset-y-0 start-0 w-72 max-w-[85%]" onClick={(e) => e.stopPropagation()}>{sidebar}</div>
         </div>
       )}
 
@@ -118,17 +118,17 @@ export function Layout({ children }: { children: ReactNode }) {
           <div className="flex-1" />
           <button className="btn-gold hidden md:inline-flex" onClick={ed.openChooser} data-testid="fab-desktop"><Plus size={17} />{t('addNew')}</button>
           <NavLink to="/notifications" className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-800" aria-label={t('nav_notifications')}>
-            <Bell size={20} />
-            {unread > 0 && <span className="absolute -top-0.5 end-0 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold text-white" data-testid="unread-badge">{unread}</span>}
+            <Bell size={20} key={`bell-${unread}`} className={unread > 0 ? 'bell-ring' : ''} />
+            {unread > 0 && <span key={unread} className="badge-pop absolute -top-0.5 end-0 min-w-4 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold text-white" data-testid="unread-badge">{unread}</span>}
           </NavLink>
         </header>
 
-        <main className="flex-1 overflow-y-auto px-4 pb-28 pt-5 md:px-6 lg:pb-10">{children}</main>
+        <main className="flex-1 overflow-y-auto px-4 pb-28 pt-5 md:px-6 lg:pb-10"><div key={loc.pathname} className="page-enter">{children}</div></main>
       </div>
 
       {/* floating add button (mobile) */}
       <button onClick={ed.openChooser} data-testid="fab"
-        className="fixed bottom-20 end-4 z-30 flex items-center gap-2 rounded-full bg-gold-500 px-4 py-3 text-sm font-semibold text-navy-950 shadow-lg shadow-navy-900/20 md:hidden">
+        className="fab-enter fixed bottom-20 end-4 z-30 flex items-center gap-2 rounded-full bg-gold-500 transition-transform duration-150 active:scale-95 px-4 py-3 text-sm font-semibold text-navy-950 shadow-lg shadow-navy-900/20 md:hidden">
         <Plus size={18} />{t('addNew')}
       </button>
 

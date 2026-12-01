@@ -1,3 +1,4 @@
+import type React from 'react';
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { GraduationCap, Briefcase, Heart, Users, ListTodo } from 'lucide-react';
 import { useApp } from './AppContext';
@@ -104,10 +105,10 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       {children}
 
       <Modal open={chooser} onClose={() => setChooser(false)} title={t('chooseType')}>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {types.map((x) => (
-            <button key={x.key} onClick={x.go} data-testid={`add-${x.key}`}
-              className="flex flex-col items-center gap-2 rounded-2xl border border-slate-200 p-4 text-sm font-medium transition hover:border-gold-500 hover:bg-gold-300/10 dark:border-navy-700">
+        <div className="stagger grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {types.map((x, i) => (
+            <button key={x.key} onClick={x.go} data-testid={`add-${x.key}`} style={{ '--i': i } as React.CSSProperties}
+              className="lift flex flex-col items-center gap-2 rounded-2xl border border-slate-200 p-4 text-sm font-medium transition hover:border-gold-500 hover:bg-gold-300/10 dark:border-navy-700">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl text-white" style={{ background: x.color }}>{x.icon}</span>
               {x.label}
             </button>

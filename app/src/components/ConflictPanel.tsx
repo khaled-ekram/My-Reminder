@@ -9,7 +9,7 @@ export function ConflictPanel({ result, onUseSlot, onSaveAnyway, busy }: {
 }) {
   const { t, fmt, uniName } = useApp();
   return (
-    <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm dark:border-red-900 dark:bg-red-950/40" role="alert" data-testid="conflict-panel">
+    <div className="attention mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm dark:border-red-900 dark:bg-red-950/40" role="alert" data-testid="conflict-panel">
       <div className="mb-2 flex items-center gap-2 font-semibold text-red-700 dark:text-red-300">
         <AlertTriangle size={18} /> {t('conflictTitle')}
       </div>

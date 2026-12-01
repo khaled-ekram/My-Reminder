@@ -17,7 +17,7 @@ export function EventItem({ e, showDate, conflict, countdownNow }: { e: EventRow
   const done = e.status === 'completed' || e.status === 'cancelled';
 
   return (
-    <div className={clsx('group relative flex gap-3 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-slate-200 hover:shadow-sm dark:border-navy-800 dark:bg-navy-900 dark:hover:border-navy-700', done && 'opacity-70')} data-testid="event-item">
+    <div className={clsx('lift group relative flex gap-3 rounded-xl border border-slate-100 bg-white p-3 hover:border-slate-200 dark:border-navy-800 dark:bg-navy-900 dark:hover:border-navy-700', done && 'opacity-70')} data-testid="event-item">
       <span className="w-1 shrink-0 rounded-full" style={{ background: eventColor(e) }} />
       <button className="min-w-0 flex-1 text-start" onClick={() => ed.openDetails(e)}>
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
@@ -43,7 +43,7 @@ export function EventItem({ e, showDate, conflict, countdownNow }: { e: EventRow
           </span>
         </div>
       </button>
-      <div className="flex shrink-0 flex-col gap-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100">
+      <div className="flex shrink-0 flex-col gap-1 opacity-100 md:opacity-0 md:transition-opacity md:duration-150 md:group-hover:opacity-100 md:focus-within:opacity-100">
         {e.status !== 'completed' && e.status !== 'cancelled' && (
           <button className="btn-ghost !p-1.5" title={t('a_complete')} aria-label={t('a_complete')}
             onClick={async () => { try { await setStatus(e.id, 'completed'); app.toast(t('updated')); app.bump(); } catch (x) { app.toast(errMsg(x, t('errorGeneric')), 'error'); } }}>

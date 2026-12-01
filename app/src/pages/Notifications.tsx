@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCheck, Trash2, Bell, Settings as Cog } from 'lucide-react';
@@ -51,9 +52,9 @@ export function NotificationsPage() {
       <Tabs value={tab} onChange={setTab} items={[{ value: 'history', label: t('notifications') }, { value: 'scheduled', label: t('scheduledReminders') }]} />
       {tab === 'history' ? (
         hist.loading && !hist.data ? <Spinner /> : hist.error ? <ErrorState onRetry={hist.reload} /> : !hist.data?.length ? <EmptyState text={t('noNotifications')} /> : (
-          <ul className="space-y-2" data-testid="notification-list">
-            {hist.data.map((n) => (
-              <li key={n.id} className={clsx('card flex gap-3 p-3', !n.read_at && 'border-gold-400 bg-gold-300/5')}>
+          <ul className="stagger space-y-2" data-testid="notification-list">
+            {hist.data.map((n, i) => (
+              <li key={n.id} style={{ '--i': i } as React.CSSProperties} className={clsx('card flex gap-3 p-3', !n.read_at && 'border-gold-400 bg-gold-300/5')}>
                 <span className={clsx('mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full', n.read_at ? 'bg-slate-100 text-slate-400 dark:bg-navy-800' : 'bg-gold-500 text-navy-950')}><Bell size={15} /></span>
                 <button className="min-w-0 flex-1 text-start" onClick={async () => {
                   if (!n.read_at) { await supabase.from('notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id); app.bump(); }
